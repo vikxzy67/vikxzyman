@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VIKXZYMAN - FULL GAME v3.0</title>
+<style>
+/* ==================== RESET & BASE ==================== */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:#000;color:white;overflow:hidden}
+button{cursor:pointer}
+#game{position:fixed;inset:0}
+/* ==================== PUTER HP ==================== */
+#puterHP{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#puterHP .hpIcon{font-size:80px;animation:puter 1.5s ease-in-out infinite}
+@keyframes puter{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@media (orientation: portrait){ #puterHP{display:flex} }
+/* ==================== HUD ATAS ==================== */
+#ui{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent);pointer-events:none}
+#ui h1{font-size:17px;font-weight:900}
+#ui h1 span{color:#ff0000}
+#stats{display:flex;gap:6px;align-items:center}
+#stats div{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:6px 10px;font-weight:900;font-size:12px}
+#stats b{color:#ffeb3b}
+#pauseBtnTop{pointer-events:auto;width:42px;height:42px;border-radius:50%;border:2px solid white;background:rgba(0,0,0,.6);color:white;font-size:18px}
+#msg{position:fixed;top:62px;left:0;right:0;text-align:center;z-index:10;font-weight:900;font-size:13px;color:#00ff00;pointer-events:none;text-shadow:0 0 8px #000}
+#missionBar{position:fixed;top:86px;left:14px;right:14px;z-index:9;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#missionBar b{color:#ffeb3b}
+#missionFill{height:6px;background:#333;border-radius:20px;margin-top:6px;overflow:hidden}
+#missionFillInner{height:100%;width:0%;background:linear-gradient(90deg,#00ff00,#ffeb3b);transition:.3s}
+/* ==================== KONTROL ==================== */
+#joy{position:fixed;bottom:16px;left:16px;z-index:20;width:120px;height:120px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.5);border-radius:50%;touch-action:none}
+#stick{position:absolute;width:50px;height:50px;background:white;border-radius:50%;top:35px;left:35px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 15px rgba(0,0,0,.5)}
+#btns{position:fixed;bottom:16px;right:16px;z-index:20;display:flex;gap:10px;align-items:flex-end}
+#btns button{width:65px;height:65px;border-radius:50%;border:none;font-weight:900;color:white}
+#jumpBtn{background:#ff0000;font-size:24px;box-shadow:0 0 20px rgba(255,0,0,.6)}
+#dashBtn{background:#ffeb3b;color:black;width:55px;height:55px;font-size:11px}
+#pauseBtnBawah{background:#333;width:55px;height:55px;font-size:18px}
+/* ==================== OVERLAY UMUM ==================== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow-y:auto}
+.overlay.show{display:flex}
+.overlay img{width:90px;height:90px;border-radius:25px;border:3px solid #ff0000;box-shadow:0 0 25px rgba(255,0,0,.6)}
+.overlay h1{font-size:30px;margin:12px 0 6px}
+.overlay h2{font-size:20px;margin:14px 0 8px;color:#ffeb3b}
+.overlay p{color:#aaa;font-size:13px;line-height:1.7;max-width:420px}
+.bigBtn{padding:16px 26px;border:none;border-radius:16px;font-weight:900;font-size:16px;margin-top:10px;width:100%;max-width:320px}
+.smallBtn{padding:10px 16px;border:none;border-radius:12px;font-weight:900;font-size:12px;margin:4px}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:14px;margin:8px 0;width:100%;max-width:380px;text-align:left}
+.card b{color:white}
+.card p{color:#aaa;font-size:12px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.skinBtn{width:60px;height:60px;border-radius:50%;border:3px solid #333;font-size:22px}
+.skinBtn.active{border-color:#ffeb3b;box-shadow:0 0 15px #ffeb3b}
+.toggleRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222;font-size:13px}
+.toggleRow button{padding:8px 16px;border:none;border-radius:20px;font-weight:900;font-size:12px}
+.toggleRow button.on{background:#00c853;color:white}
+.toggleRow button.off{background:#333;color:#aaa}
+input[type=range]{width:100%;margin:8px 0}
+.achRow{display:flex;gap:10px;align-items:center;padding:10px;background:#222;border-radius:12px;margin:6px 0;text-align:left}
+.achRow .icon{font-size:28px}
+.achRow.locked{opacity:.4}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px;margin-top:10px}
+.statGrid div{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:12px;text-align:center}
+.statGrid b{font-size:20px;color:#ffeb3b;display:block}
+.statGrid span{font-size:11px;color:#aaa}
+#shakeAnim{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<div id="puterHP"><div class="hpIcon">📱</div><h1>PUTER HP LU!</h1><p>Mainnya <b>HP MIRING (LANDSCAPE)</b><br>Puter HP lu jadi tidur →</p><p style="margin-top:16px;font-size:30px">🔄</p></div>
+
+<div id="game"></div>
+
+<!-- HUD -->
+<div id="ui">
+<h1>VIKXZY<span>MAN</span> 🏙️ <span style="font-size:10px;color:#aaa">v3.0</span></h1>
+<div id="stats">
+<div>🪙 <b id="score">0</b></div>
+<div>📏 <b id="jarak">0</b>m</div>
+<div>⚡ <b id="speedTxt">1.0</b></div>
+<div><span id="h1">❤️</span><span id="h2">❤️</span><span id="h3">❤️</span></div>
+<button id="pauseBtnTop" onclick="bukaPause()">⏸️</button>
+</div>
+</div>
+
+<div id="msg">Lari di kota! Hindarin mobil!</div>
+
+<div id="missionBar">
+<div><b id="missionTxt">🎯 MISI: Kumpulin 20 Koin</b><div id="missionFill"><div id="missionFillInner"></div></div></div>
+<div id="missionHadiah" style="color:#00ff00;font-weight:900">+50 🪙</div>
+</div>
+
+<div id="joy"><div id="stick">🕹️</div></div>
+<div id="btns">
+<button id="dashBtn" onclick="dash()">💨<br>DASH</button>
+<button id="pauseBtnBawah" onclick="bukaPause()">⏸️</button>
+<button id="jumpBtn" onclick="loncatManual()">⬆️</button>
+</div>
+
+<!-- MENU UTAMA -->
+<div id="menuUtama" class="overlay show">
+<img src="https://github.com/vikxzy67.png">
+<h1>VIKXZYMAN</h1>
+<p><b>KOTA VIKXZY - FULL GAME v3.0!</b><br>🏙️ Kota realistis • 🚗 Mobil beneran • 🏆 Achievement • 👕 Shop Skin • ⏸️ Pause Menu</p>
+<button class="bigBtn" style="background:#ff0000;color:white" onclick="mulaiGame()">▶ MULAI MAIN</button>
+<button class="bigBtn" style="background:#ffeb3b;color:black" onclick="bukaShop()">👕 SHOP SKIN - <span id="koinTotalMenu">0</span> 🪙</button>
+<button class="bigBtn" style="background:#2196F3;color:white" onclick="bukaStatistik()">📊 STATISTIK & ACHIEVEMENT</button>
+<button class="bigBtn" style="background:#333;color:white" onclick="bukaSetting()">⚙️ SETTING</button>
+<div class="statGrid">
+<div><b id="bestMenu">0</b><span>SKOR TERBAIK</span></div>
+<div><b id="totalMainMenu">0</b><span>TOTAL MAIN</span></div>
+<div><b id="totalKoinMenu">0</b><span>TOTAL KOIN</span></div>
+<div><b id="jarakJauhMenu">0m</b><span>JARAK TERJAUH</span></div>
+</div>
+<p style="margin-top:12px;font-size:11px">HP harus MIRING (LANDSCAPE) ya! • © 2026 VIKXZY</p>
+</div>
+
+<!-- PAUSE MENU -->
+<div id="pauseMenu" class="overlay">
+<h1>⏸️ PAUSE</h1>
+<p>Game di-pause. Santai dulu, minum dulu wok 😂</p>
+<div class="card"><b>📊 Skor Sementara</b><p>Koin: <span id="pauseScore">0</span> • Jarak: <span id="pauseJarak">0</span>m • Waktu: <span id="pauseWaktu">0</span> detik</p></div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="tutupPause()">▶ LANJUT MAIN</button>
+<button class="bigBtn" style="background:#ffeb3b;color:black" onclick="ulangDariPause()">🔄 ULANG DARI AWAL</button>
+<button class="bigBtn" style="background:#2196F3;color:white" onclick="bukaSettingDariPause()">⚙️ SETTING</button>
+<button class="bigBtn" style="background:#333;color:white" onclick="keluarKeMenu()">🏠 KELUAR KE MENU</button>
+</div>
+
+<!-- SETTING -->
+<div id="settingMenu" class="overlay">
+<h1>⚙️ SETTING</h1>
+<div class="card">
+<div class="toggleRow"><span>🔊 Suara (Bunyi Koin / Nabrak)</span><button id="btnSuara" class="on" onclick="toggleSuara()">ON</button></div>
+<div class="toggleRow"><span>📳 Getar</span><button id="btnGetar" class="on" onclick="toggleGetar()">ON</button></div>
+<div class="toggleRow"><span>🌑 Mode Malam (Kota Gelap)</span><button id="btnMalam" class="off" onclick="toggleMalam()">OFF</button></div>
+<div style="margin-top:12px"><b>🕹️ Sensitivitas Joystick</b><p>Pelan ————————— Cepet</p><input type="range" id="sensSlider" min="1" max="10" value="5" oninput="gantiSens(this.value)"><p id="sensTxt">Sens: 5 - Normal</p></div>
+<div style="margin-top:12px"><b>🎨 Kualitas Grafis</b></div>
+<div class="row"><button class="smallBtn" style="background:#333;color:white" onclick="setKualitas('rendah')">🥔 KENTANG</button><button class="smallBtn" style="background:#00c853;color:white" onclick="setKualitas('normal')">✨ NORMAL</button><button class="smallBtn" style="background:#ff0000;color:white" onclick="setKualitas('ultra')">🔥 ULTRA</button></div>
+<p id="kualitasTxt" style="margin-top:8px">Kualitas: NORMAL</p>
+</div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="tutupSetting()">✅ SIMPAN & KEMBALI</button>
+<button class="bigBtn" style="background:#ff0000;color:white" onclick="resetSave()">🗑️ HAPUS SEMUA SAVE</button>
+</div>
+
+<!-- SHOP -->
+<div id="shopMenu" class="overlay">
+<h1>👕 SHOP SKIN</h1>
+<p>Koin lu: <b id="koinShop" style="color:#ffeb3b">0</b> 🪙 • Skin yang lu pake sekarang: <b id="skinAktifTxt">Merah</b></p>
+<div class="card">
+<b>🎨 PILIH WARNA JAKET</b>
+<div class="row" id="skinList"></div>
+<p style="margin-top:10px">Harga: Merah = Gratis • Lainnya = 100 Koin • Emas = 300 Koin • Pelangi = 500 Koin</p>
+</div>
+<div class="card"><b>💰 CARA DAPET KOIN</b><p>• Main game, 1 koin di game = 1 koin shop<br>• Selesaiin MISI HARIAN = +50 koin<br>• Dapet ACHIEVEMENT = +100 koin<br>• Kalo kurang, main lagi wok, jangan ngemis 😂</p></div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="tutupShop()">✅ KEMBALI</button>
+</div>
+
+<!-- STATISTIK -->
+<div id="statMenu" class="overlay">
+<h1>📊 STATISTIK</h1>
+<div class="statGrid">
+<div><b id="statBest">0</b><span>SKOR TERBAIK</span></div>
+<div><b id="statTotalMain">0</b><span>TOTAL MAIN</span></div>
+<div><b id="statTotalKoin">0</b><span>TOTAL KOIN</span></div>
+<div><b id="statJarakJauh">0m</b><span>JARAK TERJAUH</span></div>
+<div><b id="statGameOver">0</b><span>GAME OVER</span></div>
+<div><b id="statMisi">0</b><span>MISI SELESAI</span></div>
+</div>
+<h2>🏆 ACHIEVEMENT</h2>
+<div id="achList" style="width:100%;max-width:380px"></div>
+<button class="bigBtn" style="background:#333;color:white" onclick="tutupStat()">⬅️ KEMBALI</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameover" class="overlay">
+<h1>💥 KETABRAK MOBIL!</h1>
+<p id="goScore">Koin: 0 • Jarak: 0m</p>
+<p id="goMsg" style="color:#ffeb3b;font-weight:900">Coba lagi!</p>
+<div class="card"><b>🎯 MISI</b><p id="goMisi">-</p></div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="mainLagi()">▶ MAIN LAGI</button>
+<button class="bigBtn" style="background:#333;color:white" onclick="keluarKeMenuDariGameOver()">🏠 MENU UTAMA</button>
+</div>
+
+<script>
+// ==================== SAVE DATA ====================
+var save = JSON.parse(localStorage.getItem('vikxzy_save_v3') || '{}');
+if(!save.koinTotal) save.koinTotal = 0;
+if(!save.best) save.best = 0;
+if(!save.totalMain) save.totalMain = 0;
+if(!save.totalKoin) save.totalKoin = 0;
+if(!save.jarakJauh) save.jarakJauh = 0;
+if(!save.gameOver) save.gameOver = 0;
+if(!save.misiSelesai) save.misiSelesai = 0;
+if(!save.skin) save.skin = 'merah';
+if(!save.skinsBeli) save.skinsBeli = ['merah'];
+if(!save.suara) save.suara = true;
+if(!save.getar) save.getar = true;
+if(!save.malam) save.malam = false;
+if(!save.sens) save.sens = 5;
+if(!save.kualitas) save.kualitas = 'normal';
+if(!save.ach) save.ach = [];
+function simpan(){ localStorage.setItem('vikxzy_save_v3', JSON.stringify(save)); updateMenu(); }
+
+var SKINS = [
+  {id:'merah', nama:'Merah', warna:0xff0000, harga:0, emoji:'🔴'},
+  {id:'biru', nama:'Biru', warna:0x0044ff, harga:100, emoji:'🔵'},
+  {id:'hijau', nama:'Hijau', warna:0x00c853, harga:100, emoji:'🟢'},
+  {id:'hitam', nama:'Hitam', warna:0x111111, harga:100, emoji:'⚫'},
+  {id:'emas', nama:'Emas', warna:0xffd700, harga:300, emoji:'🟡'},
+  {id:'pelangi', nama:'Pelangi', warna:0xff0080, harga:500, emoji:'🌈'}
+];
+function warnaSkin(){
+  var s = SKINS.find(function(x){ return x.id==save.skin; });
+  return s ? s.warna : 0xff0000;
+}
+function updateMenu(){
+  document.getElementById('koinTotalMenu').innerText = save.koinTotal;
+  document.getElementById('bestMenu').innerText = save.best;
+  document.getElementById('totalMainMenu').innerText = save.totalMain;
+  document.getElementById('totalKoinMenu').innerText = save.totalKoin;
+  document.getElementById('jarakJauhMenu').innerText = save.jarakJauh + 'm';
+  document.getElementById('koinShop').innerText = save.koinTotal;
+  var skinAktif = SKINS.find(function(x){ return x.id==save.skin; });
+  document.getElementById('skinAktifTxt').innerText = skinAktif ? skinAktif.nama : 'Merah';
+  // stat
+  document.getElementById('statBest').innerText = save.best;
+  document.getElementById('statTotalMain').innerText = save.totalMain;
+  document.getElementById('statTotalKoin').innerText = save.totalKoin;
+  document.getElementById('statJarakJauh').innerText = save.jarakJauh + 'm';
+  document.getElementById('statGameOver').innerText = save.gameOver;
+  document.getElementById('statMisi').innerText = save.misiSelesai;
+  // achievement list
+  var achDefs = [
+    {id:'pemula', nama:'Pemula', desc:'Main pertama kali', icon:'🌱', syarat:function(){ return save.totalMain>=1; }},
+    {id:'ojol', nama:'Ojol Handal', desc:'Lari 500m total', icon:'🛵', syarat:function(){ return save.jarakJauh>=500; }},
+    {id:'sultan', nama:'Sultan Koin', desc:'Kumpulin 1000 koin total', icon:'👑', syarat:function(){ return save.totalKoin>=1000; }},
+    {id:'sepuh', nama:'Sepuh Vikxzyman', desc:'Skor 500 dalam 1 game', icon:'🔥', syarat:function(){ return save.best>=500; }},
+    {id:'tidak-kena', nama:'Tidak Kena Sama Sekali', desc:'Selesaiin 1 misi tanpa nabrak', icon:'🛡️', syarat:function(){ return save.misiSelesai>=3; }}
+  ];
+  var html = '';
+  achDefs.forEach(function(a){
+    var dapet = a.syarat();
+    if(dapet && save.ach.indexOf(a.id)==-1){ save.ach.push(a.id); save.koinTotal += 100; simpan(); }
+    html += '<div class="achRow '+(dapet?'':'locked')+'"><div class="icon">'+a.icon+'</div><div><b>'+a.nama+' '+(dapet?'✅':'🔒')+'</b><p>'+a.desc+' • '+(dapet?'+100 koin sudah diklaim':'Belum kebuka')+'</p></div></div>';
+  });
+  document.getElementById('achList').innerHTML = html;
+  // shop list
+  var shopHtml = '';
+  SKINS.forEach(function(s){
+    var punya = save.skinsBeli.indexOf(s.id)!=-1;
+    var aktif = save.skin==s.id;
+    shopHtml += '<button class="skinBtn '+(aktif?'active':'')+'" style="background:#'+s.warna.toString(16).padStart(6,'0')+'" onclick="beliSkin(\''+s.id+'\')">'+s.emoji+'</button>';
+  });
+  document.getElementById('skinList').innerHTML = shopHtml + '<p style="width:100%;text-align:center;margin-top:8px">Pencet warna buat beli / pake. Merah gratis, lainnya bayar pake koin!</p>';
+}
+function beliSkin(id){
+  var s = SKINS.find(function(x){ return x.id==id; });
+  if(!s) return;
+  if(save.skinsBeli.indexOf(id)!=-1){
+    save.skin = id; simpan(); bunyi('koin');
+    document.getElementById('msg').innerText = '👕 Skin diganti jadi '+s.nama+'!';
+    updateWarnaKarakter();
+  } else {
+    if(save.koinTotal >= s.harga){
+      save.koinTotal -= s.harga;
+      save.skinsBeli.push(id);
+      save.skin = id; simpan(); bunyi('koin');
+      alert('Berhasil beli skin '+s.nama+'! -'+s.harga+' koin!');
+      updateWarnaKarakter();
+    } else {
+      alert('Koin lu kurang! Butuh '+s.harga+', lu punya '+save.koinTotal+'. Main dulu gih!');
+    }
+  }
+}
+
+// ==================== SUARA ====================
+var audioCtx = null;
+function bunyi(tipe){
+  if(!save.suara) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if(tipe=='koin'){ osc.frequency.value = 1200; osc.type='sine'; gain.gain.value=0.2; osc.start(); osc.stop(audioCtx.currentTime+0.15); }
+    if(tipe=='loncat'){ osc.frequency.value = 400; osc.type='square'; gain.gain.value=0.1; osc.start(); osc.stop(audioCtx.currentTime+0.15); }
+    if(tipe=='nabrak'){ osc.frequency.value = 100; osc.type='sawtooth'; gain.gain.value=0.3; osc.start(); osc.stop(audioCtx.currentTime+0.3); }
+    if(tipe=='klik'){ osc.frequency.value = 800; osc.type='sine'; gain.gain.value=0.1; osc.start(); osc.stop(audioCtx.currentTime+0.08); }
+  }catch(e){}
+}
+function getar(pola){
+  if(!save.getar) return;
+  if(navigator.vibrate) navigator.vibrate(pola||30);
+}
+
+// ==================== GAME 3D ====================
+var scene, camera, renderer;
+var playerGroup, playerX = 0, targetX = 0, playerY = 0, velY = 0, diTanah = true;
+var koinList = [], mobilList = [], jalanList = [], gedungList = [], pohonList = [], awanList = [], debuList = [];
+var score = 0, jarak = 0, hp = 3, speed = 0.22, jalanAktif = false, paused = false;
+var lanes = [-3, 0, 3];
+var laneIdx = 1;
+var waktu = 0, lastPindah = 0, waktuMain = 0;
+var tanganKiri, tanganKanan, kakiKiri, kakiKanan, kepalaMesh, badanMesh;
+var misiTarget = 20, misiProgres = 0, misiSelesaiGameIni = false;
+
+function init(){
+  scene = new THREE.Scene();
+  var skyGeo = new THREE.SphereGeometry(100, 20, 20);
+  var skyMat = new THREE.MeshBasicMaterial({color: save.malam ? 0x0a0a2a : 0x87CEEB, side:THREE.BackSide, fog:false});
+  var sky = new THREE.Mesh(skyGeo, skyMat);
+  sky.name='langit';
+  scene.add(sky);
+  scene.fog = new THREE.Fog(save.malam ? 0x0a0a2a : 0x87CEEB, 25, 70);
+  camera = new THREE.PerspectiveCamera(65, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.position.set(0, 6, 9);
+  var sun = new THREE.DirectionalLight(0xfff2cc, 1.3);
+  sun.position.set(10, 20, 10);
+  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0xbbbbbb));
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.getElementById('game').appendChild(renderer.domElement);
+
+  playerGroup = new THREE.Group();
+  badanMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1.1, 0.6), new THREE.MeshLambertMaterial({color:warnaSkin()}));
+  badanMesh.position.y = 1.15;
+  playerGroup.add(badanMesh);
+  var logo = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.08), new THREE.MeshLambertMaterial({color:0xffffff}));
+  logo.position.set(0, 1.25, 0.32);
+  playerGroup.add(logo);
+  var texLoader = new THREE.TextureLoader();
+  texLoader.crossOrigin = 'anonymous';
+  var kepalaMat = new THREE.MeshLambertMaterial({color:0xffffff});
+  texLoader.load('https://github.com/vikxzy67.png', function(tex){ kepalaMat.map = tex; kepalaMat.needsUpdate = true; });
+  kepalaMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), kepalaMat);
+  kepalaMesh.position.y = 2.2;
+  playerGroup.add(kepalaMesh);
+  va
